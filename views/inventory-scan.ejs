@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>扫码出入库</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="header">
+    <h1>👗 NiNi服装店 <span>扫码出入库</span></h1>
+    <div class="header-actions"><a href="/inventory">← 库存</a></div>
+  </div>
+  <div class="nav">
+    <a href="/">首页</a>
+    <a href="/members">会员管理</a>
+    <a href="/purchases">消费记录</a>
+    <a href="/inventory" class="active">库存</a>
+    <a href="/settings">设置</a>
+  </div>
+
+  <div class="container">
+    <div style="max-width:500px; margin:0 auto;">
+      <!-- 扫码输入区 -->
+      <div class="card">
+        <div class="card-title">📷 扫码</div>
+        <p style="font-size:13px;color:#b0a89c;margin-bottom:12px;">
+          用扫码枪扫衣服上的二维码，或手动输入商品编号
+        </p>
+
+        <form method="POST" action="/inventory/scan">
+          <div class="form-group">
+            <label>商品编号</label>
+            <input type="number" name="scan_id" id="scanInput" autofocus required
+                   placeholder="扫码或输入编号" style="font-size:20px;padding:12px;">
+          </div>
+          <div class="form-group">
+            <label>操作</label>
+            <select name="action" id="actionSelect">
+              <option value="in">📥 入库</option>
+              <option value="out" selected>📤 出库</option>
+            </select>
+          </div>
+          <div class="form-group" id="memberSelectWrap">
+            <label>购买会员（选填）</label>
+            <select name="member_id">
+              <option value="">-- 散客 / 不关联会员 --</option>
+              <% members.forEach(function(m) { %>
+                <option value="<%= m.id %>"><%= m.name %> <%= m.phone ? '[' + m.phone + ']' : '' %></option>
+              <% }) %>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" style="font-size:16px;padding:12px;">
+            ✅ 确认
+          </button>
+        </form>
+      </div>
+
+      <!-- 扫码结果 -->
+      <% if (locals.msg) { %>
+      <div class="card" style="background:<%= msg.includes('成功') ? '#f7f4f0' : '#f9f7f4' %>;">
+        <div style="text-align:center;padding:12px;">
+          <div style="font-size:18px;font-weight:600;margin-bottom:8px;">
+            <%= msg.includes('成功') ? '✅' : '⚠️' %> <%= msg %>
+          </div>
+          <% if (locals.product) { %>
+          <div style="font-size:13px;color:#636e72;">
+            #<%= product.id %> · <%= product.name %>
+            <%= product.color ? '/ ' + product.color : '' %>
+            <%= product.size ? '/ ' + product.size : '' %>
+            <br>售价: ¥<%= Number(product.selling_price).toFixed(0) %>
+          </div>
+          <% } %>
+        </div>
+        <div style="text-align:center;margin-top:8px;">
+          <a href="/inventory/scan" class="btn btn-primary">继续扫码</a>
+        </div>
+      </div>
+      <% } %>
+
+      <!-- 快捷操作 -->
+      <div class="card">
+        <div class="card-title">⚡ 快捷操作</div>
+        <div class="btn-group" style="justify-content:center;">
+          <a href="/inventory/add" class="btn btn-primary">➕ 批量入库</a>
+          <a href="/inventory/scan-camera" class="btn btn-primary">📱 手机摄像头扫码</a>
+          <a href="/inventory/qrcodes" class="btn btn-outline">🖨 打印二维码</a>
+          <a href="/inventory" class="btn btn-outline">📋 查看库存</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">NiNi服装店 会员管理系统 v1.0</div>
+
+  <script>
+    // 自动聚焦扫码输入
+    document.getElementById('scanInput').focus();
+    
+    // 出库时显示会员选择，入库时隐藏
+    document.getElementById('actionSelect').addEventListener('change', function() {
+      document.getElementById('memberSelectWrap').style.display = 
+        this.value === 'out' ? 'block' : 'none';
+    });
+
+    // 扫码枪输入完成后自动提交（扫码枪输入很快，设个短延迟）
+    let scanTimer = null;
+    document.getElementById('scanInput').addEventListener('input', function() {
+      if (scanTimer) clearTimeout(scanTimer);
+      scanTimer = setTimeout(() => {
+        // 如果输入长度>=4，可能是扫码完成的输入
+        // 让用户手动按回车提交，更稳妥
+      }, 200);
+    });
+  </script>
+</body>
+</html>

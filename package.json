@@ -1,0 +1,14 @@
+{
+  "name": "nini-clothing-store",
+  "version": "1.0.0",
+  "description": "NiNi服装店 - 会员消费管理系统 (Railway Cloud)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ejs": "^6.0.1",
+    "express": "^5.2.1",
+    "pg": "^8.13.0"
+  }
+}

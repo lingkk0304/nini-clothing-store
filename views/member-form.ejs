@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="header">
+    <h1>👗 NiNi服装店 <span><%= title %></span></h1>
+    <div class="header-actions"><a href="/members">← 返回列表</a></div>
+  </div>
+  <div class="nav">
+    <a href="/">首页</a>
+    <a href="/members" class="active">会员管理</a>
+    <a href="/purchases">消费记录</a>
+    <a href="/inventory">库存</a>
+    <a href="/settings">设置</a>
+  </div>
+
+  <div class="container">
+    <div class="card" style="max-width:600px; margin:0 auto;">
+      <% if (locals.error) { %><div class="alert alert-error"><%= error %></div><% } %>
+
+      <form method="POST" action="<%= member ? '/members/' + member.id + '/update' : '/members/add' %>">
+        <div class="form-row">
+          <div class="form-group">
+            <label>姓名 *</label>
+            <input type="text" name="name" required value="<%= member ? member.name : '' %>" placeholder="会员姓名">
+          </div>
+          <div class="form-group">
+            <label>性别</label>
+            <select name="gender">
+              <option value="">请选择</option>
+              <option value="男" <%= member && member.gender === '男' ? 'selected' : '' %>>男</option>
+              <option value="女" <%= member && member.gender === '女' ? 'selected' : '' %>>女</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>手机号</label>
+            <input type="text" name="phone" value="<%= member ? member.phone : '' %>" placeholder="手机号码">
+          </div>
+          <div class="form-group">
+            <label>微信号</label>
+            <input type="text" name="wechat" value="<%= member ? member.wechat : '' %>" placeholder="微信号">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>生日</label>
+            <input type="date" name="birthday" value="<%= member ? member.birthday : '' %>">
+          </div>
+          <div class="form-group">
+            <label>会员等级</label>
+            <select name="level">
+              <% levels.forEach(function(l) { %>
+                <option value="<%= l %>" <%= member && member.level === l ? 'selected' : '' %>><%= l %></option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+        <% if (member) { %>
+        <div class="form-group">
+          <label>账户余额</label>
+          <input type="number" step="0.01" name="balance" value="<%= member.balance %>">
+        </div>
+        <% } %>
+        <div class="form-group">
+          <label>备注</label>
+          <textarea name="notes" placeholder="备注信息（如：喜欢的风格、尺码等）"><%= member ? member.notes : '' %></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">
+          <%= member ? '💾 保存修改' : '✅ 添加会员' %>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="footer">NiNi服装店 会员管理系统 v1.0</div>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= member.name %> - 会员详情</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="header">
+    <h1>👗 NiNi服装店 <span>会员详情</span></h1>
+    <div class="header-actions">
+      <a href="/members">← 会员列表</a>
+      <a href="/purchases/add?member_id=<%= member.id %>">💰 记一笔</a>
+    </div>
+  </div>
+  <div class="nav">
+    <a href="/">首页</a>
+    <a href="/members" class="active">会员管理</a>
+    <a href="/purchases">消费记录</a>
+    <a href="/inventory">库存</a>
+    <a href="/settings">设置</a>
+  </div>
+
+  <div class="container">
+    <% if (locals.error) { %><div class="alert alert-error"><%= error %></div><% } %>
+    <% if (locals.success) { %><div class="alert alert-success"><%= success %></div><% } %>
+
+    <div class="member-header">
+      <div class="member-avatar"><%= member.name[0] %></div>
+      <div class="member-info">
+        <h2><%= member.name %>
+          <% var lv = member.level; %>
+          <span class="badge
+            <%= lv === '钻石会员' ? 'badge-diamond' : lv === '金卡会员' ? 'badge-gold' : lv === '银卡会员' ? 'badge-silver' : 'badge-normal' %>"
+            style="font-size:14px; margin-left:8px;"><%= lv %></span>
+        </h2>
+        <p><%= member.phone ? '📞 ' + member.phone : '' %><%= member.wechat ? '  💬 ' + member.wechat : '' %></p>
+      </div>
+      <div style="margin-left:auto; display:flex; gap:8px;">
+        <a href="/purchases/add?member_id=<%= member.id %>" class="btn btn-success">💰 记一笔</a>
+        <a href="/members/add?edit=<%= member.id %>" class="btn btn-outline">✏️ 编辑资料</a>
+        <form method="POST" action="/members/<%= member.id %>/delete" onsubmit="return confirm('确定要删除此会员及其所有消费记录吗？此操作不可撤销。')" style="display:inline;">
+          <button type="submit" class="btn btn-danger btn-sm">🗑 删除</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Member Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="label">积分</div>
+        <div class="num"><%= member.points %></div>
+      </div>
+      <div class="stat-card">
+        <div class="label">累计消费</div>
+        <div class="num">¥<%= Number(member.total_spent).toFixed(0) %></div>
+      </div>
+      <div class="stat-card">
+        <div class="label">账户余额</div>
+        <div class="num">¥<%= Number(member.balance).toFixed(2) %></div>
+      </div>
+      <div class="stat-card">
+        <div class="label">到店次数</div>
+        <div class="num"><%= member.visit_count %></div>
+      </div>
+    </div>
+
+    <!-- Info -->
+    <div class="card">
+      <div class="card-title">📋 基本信息</div>
+      <div class="info-grid">
+        <div class="info-item"><div class="label">姓名</div><div class="value"><%= member.name %></div></div>
+        <div class="info-item"><div class="label">性别</div><div class="value"><%= member.gender || '-' %></div></div>
+        <div class="info-item"><div class="label">手机</div><div class="value"><%= member.phone || '-' %></div></div>
+        <div class="info-item"><div class="label">微信</div><div class="value"><%= member.wechat || '-' %></div></div>
+        <div class="info-item"><div class="label">生日</div><div class="value"><%= member.birthday || '-' %></div></div>
+        <div class="info-item"><div class="label">等级</div><div class="value"><%= member.level %></div></div>
+        <div class="info-item"><div class="label">注册时间</div><div class="value"><%= member.created_at %></div></div>
+        <div class="info-item"><div class="label">最近更新</div><div class="value"><%= member.updated_at %></div></div>
+      </div>
+      <% if (member.notes) { %>
+        <div style="margin-top:12px;padding:12px;background:#f8f9fa;border-radius:8px;font-size:14px;">
+          <strong>备注：</strong><%= member.notes %>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Edit form -->
+    <div class="card">
+      <div class="card-title">✏️ 编辑资料</div>
+      <form method="POST" action="/members/<%= member.id %>/update" style="max-width:600px;">
+        <div class="form-row">
+          <div class="form-group">
+            <label>姓名 *</label>
+            <input type="text" name="name" value="<%= member.name %>" required>
+          </div>
+          <div class="form-group">
+            <label>性别</label>
+            <select name="gender">
+              <option value="">请选择</option>
+              <option value="男" <%= member.gender === '男' ? 'selected' : '' %>>男</option>
+              <option value="女" <%= member.gender === '女' ? 'selected' : '' %>>女</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>手机号</label>
+            <input type="text" name="phone" value="<%= member.phone %>">
+          </div>
+          <div class="form-group">
+            <label>微信号</label>
+            <input type="text" name="wechat" value="<%= member.wechat %>">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>生日</label>
+            <input type="date" name="birthday" value="<%= member.birthday %>">
+          </div>
+          <div class="form-group">
+            <label>会员等级</label>
+            <select name="level">
+              <% levels.forEach(function(l) { %>
+                <option value="<%= l %>" <%= member.level === l ? 'selected' : '' %>><%= l %></option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>账户余额</label>
+            <input type="number" step="0.01" name="balance" value="<%= member.balance %>">
+          </div>
+          <div class="form-group">
+            <label>备注</label>
+            <input type="text" name="notes" value="<%= member.notes %>">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">💾 保存修改</button>
+      </form>
+    </div>
+
+    <!-- Purchased products -->
+    <% if (locals.memberProducts && memberProducts.length > 0) { %>
+    <div class="card">
+      <div class="card-title">🏷 已购买的商品（<%= memberProducts.length %> 件）</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>编号</th><th>款式</th><th>颜色</th><th>尺码</th><th>售价</th><th>购买时间</th></tr></thead>
+          <tbody>
+            <% memberProducts.forEach(function(p) { %>
+              <tr>
+                <td>#<%= p.id %></td>
+                <td><%= p.name %></td>
+                <td><%= p.color || '-' %></td>
+                <td><%= p.size || '-' %></td>
+                <td>¥<%= Number(p.selling_price).toFixed(0) %></td>
+                <td style="font-size:12px;color:#636e72;"><%= p.sold_at %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <% } %>
+
+    <!-- Purchase history -->
+    <div class="card">
+      <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>🛒 消费记录（<%= purchases.length %> 条）</span>
+        <a href="/purchases/add?member_id=<%= member.id %>" class="btn btn-sm btn-success">➕ 记一笔</a>
+      </div>
+      <% if (purchases.length === 0) { %>
+        <div class="empty"><p>暂无消费记录</p></div>
+      <% } else { %>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>金额</th><th>获得积分</th><th>支付方式</th><th>商品备注</th><th>时间</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+              <% purchases.forEach(function(p) { %>
+                <tr>
+                  <td><%= p.id %></td>
+                  <td><strong>¥<%= Number(p.amount).toFixed(2) %></strong>
+                    <% if (p.points_discount && p.points_discount > 0) { %>
+                      <br><span style="font-size:11px;color:#b8953a;">(积分抵¥<%= Number(p.points_discount).toFixed(2) %>)</span>
+                    <% } %>
+                  </td>
+                  <td>+<%= p.points_earned %>
+                    <% if (p.points_used && p.points_used > 0) { %>
+                      <br><span style="font-size:11px;color:#c17f5a;">-<%= p.points_used %>分</span>
+                    <% } %>
+                  </td>
+                  <td><%= p.payment_method %></td>
+                  <td><%= p.items || (p.notes || '-') %></td>
+                  <td style="font-size:12px;color:#636e72;"><%= p.created_at %></td>
+                  <td>
+                    <form method="POST" action="/purchases/<%= p.id %>/delete" onsubmit="return confirm('确定删除此消费记录？此操作不可撤销。')" style="display:inline;">
+                      <button type="submit" class="btn btn-sm btn-danger">删除</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="footer">NiNi服装店 会员管理系统 v1.0</div>
+</body>
+</html>

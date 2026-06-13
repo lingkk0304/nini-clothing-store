@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>手机扫码 - NiNi服装店</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, "PingFang SC", sans-serif;
+      background: #000;
+      color: #fff;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    #scanner {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: #000;
+    }
+    #scanner video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* 扫码框 */
+    .scan-frame {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 220px;
+      height: 220px;
+      border: 2px solid rgba(255,255,255,0.8);
+      box-shadow: 0 0 0 9999px rgba(0,0,0,0.5);
+      border-radius: 12px;
+    }
+    .scan-frame .corner { position: absolute; width: 24px; height: 24px; border-color: #c17f5a; border-style: solid; }
+    .scan-frame .corner.tl { top: -2px; left: -2px; border-width: 3px 0 0 3px; border-radius: 12px 0 0 0; }
+    .scan-frame .corner.tr { top: -2px; right: -2px; border-width: 3px 3px 0 0; border-radius: 0 12px 0 0; }
+    .scan-frame .corner.bl { bottom: -2px; left: -2px; border-width: 0 0 3px 3px; border-radius: 0 0 0 12px; }
+    .scan-frame .corner.br { bottom: -2px; right: -2px; border-width: 0 3px 3px 0; border-radius: 0 0 12px 0; }
+
+    .scan-hint {
+      position: fixed;
+      bottom: 60px;
+      left: 20px;
+      right: 20px;
+      text-align: center;
+      color: rgba(255,255,255,0.6);
+      font-size: 14px;
+    }
+
+    /* 结果弹窗 */
+    #result {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    #result.show { display: flex; }
+    #result .box {
+      background: white;
+      border-radius: 16px;
+      padding: 28px 24px;
+      max-width: 380px;
+      width: 100%;
+      color: #3d3d3d;
+    }
+    #result .box h2 { font-size: 20px; margin-bottom: 12px; text-align: center; }
+    #result .box .info { font-size: 14px; color: #636e72; text-align: center; margin-bottom: 16px; line-height: 1.6; }
+    #result .box .info strong { font-size: 18px; color: #3d3d3d; }
+    #result .box .actions { display: flex; gap: 10px; }
+    #result .box .actions a, #result .box .actions button {
+      flex: 1; text-align: center; padding: 12px; border-radius: 10px;
+      font-size: 15px; font-weight: 500; border: none; cursor: pointer;
+      text-decoration: none; display: block;
+    }
+    #result .box .actions .btn-in { background: #3d3d3d; color: white; }
+    #result .box .actions .btn-out { background: #c17f5a; color: white; }
+    #result .box .actions .btn-cancel { background: #f0ece7; color: #8f8a82; }
+    #result .box .product-link { display: block; text-align: center; margin-top: 12px; font-size: 13px; color: #c17f5a; }
+
+    /* 切换摄像头 */
+    .switch-cam {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      width: 44px;
+      height: 44px;
+      background: rgba(255,255,255,0.2);
+      border: none;
+      border-radius: 50%;
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    /* 加载中 & 手动输入 */
+    #loading, #manualInput {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      display: flex; justify-content: center; align-items: center;
+      background: #000; color: #fff; font-size: 16px; z-index: 50;
+    }
+    #manualInput { display: none; z-index: 60; }
+    #manualInput .box {
+      background: white; border-radius: 16px; padding: 32px 24px;
+      max-width: 360px; width: 90%; color: #3d3d3d; text-align: center;
+    }
+    #manualInput .box h2 { font-size: 18px; margin-bottom: 8px; }
+    #manualInput .box p { font-size: 13px; color: #999; margin-bottom: 16px; }
+    #manualInput .box input {
+      width: 100%; padding: 14px; font-size: 24px; text-align: center;
+      border: 2px solid #e0dbd4; border-radius: 10px; margin-bottom: 12px;
+      outline: none; font-weight: 600;
+    }
+    #manualInput .box input:focus { border-color: #c17f5a; }
+    #manualInput .box .actions { display: flex; gap: 8px; }
+    #manualInput .box .actions a {
+      flex: 1; padding: 12px; border-radius: 10px; text-decoration: none;
+      font-size: 14px; font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loading">📷 正在打开摄像头...</div>
+
+  <div id="scanner">
+    <video id="video" autoplay playsinline></video>
+    <div class="scan-frame"><div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div></div>
+    <div class="scan-hint">将二维码放入框内自动扫描</div>
+    <button class="switch-cam" onclick="switchCamera()">🔄</button>
+  </div>
+
+  <!-- 手动输入降级 -->
+  <div id="manualInput">
+    <div class="box">
+      <h2>⌨️ 手动输入</h2>
+      <p>摄像头无法使用，请手动输入商品编号</p>
+      <input type="number" id="manualId" placeholder="输入编号" autofocus>
+      <div class="actions">
+        <a href="javascript:manualSubmit()" class="btn btn-outline" style="background:#3d3d3d;color:white;">确认</a>
+        <a href="/inventory/scan" style="background:#f0ece7;color:#8f8a82;">完整功能 →</a>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="canvas" style="display:none;"></canvas>
+
+  <div id="result">
+    <div class="box">
+      <h2 id="resultTitle">✅ 扫码成功</h2>
+      <div class="info" id="resultInfo">商品 #1001</div>
+      <div class="actions" id="resultActions"></div>
+      <a class="product-link" id="resultLink" href="#" target="_blank">查看商品详情 →</a>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script>
+    let video = document.getElementById('video');
+    let canvas = document.getElementById('canvas');
+    let ctx = canvas.getContext('2d');
+    let scanning = true;
+    let currentStream = null;
+    let facingMode = 'environment';
+    let scanCount = 0;
+
+    // 启动摄像头
+    function startCamera(facing) {
+      document.getElementById('loading').style.display = 'flex';
+      if (currentStream) {
+        currentStream.getTracks().forEach(t => t.stop());
+      }
+      
+      // 5秒超时，打不开就显示手动输入
+      var timeout = setTimeout(function() {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('manualInput').style.display = 'flex';
+        document.getElementById('manualId').focus();
+      }, 5000);
+
+      navigator.mediaDevices.getUserMedia({
+        video: { facingMode: facing, width: 640, height: 480 }
+      }).then(function(stream) {
+        clearTimeout(timeout);
+        currentStream = stream;
+        video.srcObject = stream;
+        video.play();
+        document.getElementById('loading').style.display = 'none';
+        requestAnimationFrame(scanFrame);
+      }).catch(function(err) {
+        clearTimeout(timeout);
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('manualInput').style.display = 'flex';
+        document.getElementById('manualId').focus();
+      });
+    }
+
+    // 手动输入提交
+    function manualSubmit() {
+      var id = document.getElementById('manualId').value.trim();
+      if (id && /^\d+$/.test(id)) {
+        scanning = false;
+        showResult(id);
+        document.getElementById('manualInput').style.display = 'none';
+      }
+    }
+    document.getElementById('manualId').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') manualSubmit();
+    });
+
+    let camIndex = 0;
+    let cameras = [];
+
+    function getCameras() {
+      navigator.mediaDevices.enumerateDevices().then(function(devices) {
+        cameras = devices.filter(d => d.kind === 'videoinput');
+        if (cameras.length > 1) {
+          document.querySelector('.switch-cam').style.display = 'block';
+        }
+      });
+    }
+
+    function switchCamera() {
+      camIndex = (camIndex + 1) % cameras.length;
+      if (cameras[camIndex]) {
+        let constraints = { deviceId: { exact: cameras[camIndex].deviceId } };
+        if (currentStream) currentStream.getTracks().forEach(t => t.stop());
+        navigator.mediaDevices.getUserMedia({ video: constraints })
+          .then(function(stream) {
+            currentStream = stream;
+            video.srcObject = stream;
+            video.play();
+          });
+      }
+    }
+
+    // 扫码循环
+    function scanFrame() {
+      if (!scanning) return;
+      if (video.readyState === video.HAVE_ENOUGH_DATA) {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const code = jsQR(imageData.data, imageData.width, imageData.height, {
+          inversionAttempts: 'dontInvert'
+        });
+        if (code) {
+          // 找到二维码
+          var id = code.data.trim();
+          if (/^\d+$/.test(id) && id.length >= 3) {
+            scanCount++;
+            if (scanCount > 3) { // 连续识别多次才确认，避免误扫
+              scanning = false;
+              showResult(id);
+              return;
+            }
+          }
+        } else {
+          scanCount = 0;
+        }
+      }
+      requestAnimationFrame(scanFrame);
+    }
+
+    // 显示扫码结果
+    function showResult(id) {
+      fetch('/api/product/' + id)
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          var box = document.getElementById('result');
+          document.getElementById('resultTitle').textContent = '✅ 扫码成功';
+          document.getElementById('resultInfo').innerHTML =
+            '<strong>#' + id + ' · ' + data.name + '</strong><br>' +
+            (data.color || '') + ' ' + (data.size || '') +
+            ' | ¥' + Number(data.selling_price).toFixed(0) + '<br>' +
+            '<span style="font-size:13px;color:#999;">状态: ' + (data.status === 'in_stock' ? '在库' : '已售') + '</span>';
+
+          var actions = document.getElementById('resultActions');
+          actions.innerHTML = '';
+          if (data.status === 'in_stock') {
+            actions.innerHTML += '<a href="/inventory/scan?id=' + id + '&action=out" class="btn btn-out">📤 出库</a>';
+          } else {
+            actions.innerHTML += '<span style="color:#999;font-size:14px;">已售出</span>';
+          }
+          actions.innerHTML += '<button class="btn-cancel" onclick="rescan()">继续扫码</button>';
+
+          document.getElementById('resultLink').href = '/inventory/' + id;
+          box.classList.add('show');
+        })
+        .catch(function() {
+          document.getElementById('resultTitle').textContent = '⚠️ 未找到';
+          document.getElementById('resultInfo').innerHTML = '商品编号 #' + id + ' 不存在';
+          var actions = document.getElementById('resultActions');
+          actions.innerHTML = '<button class="btn-cancel" onclick="rescan()">继续扫码</button>';
+          document.getElementById('resultLink').href = '#';
+          document.getElementById('result').classList.add('show');
+        });
+    }
+
+    function rescan() {
+      document.getElementById('result').classList.remove('show');
+      scanCount = 0;
+      scanning = true;
+      requestAnimationFrame(scanFrame);
+    }
+
+    // 启动
+    startCamera(facingMode);
+    getCameras();
+  </script>
+</body>
+</html>

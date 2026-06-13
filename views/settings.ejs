@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>系统设置</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="header">
+    <h1>👗 NiNi服装店 <span>设置</span></h1>
+    <div class="header-actions"><a href="/">🏠 首页</a></div>
+  </div>
+  <div class="nav">
+    <a href="/">首页</a>
+    <a href="/members">会员管理</a>
+    <a href="/purchases">消费记录</a>
+    <a href="/settings" class="active">设置</a>
+  </div>
+
+  <div class="container">
+    <% if (locals.msg) { %><div class="alert alert-success"><%= msg %></div><% } %>
+
+    <div class="card" style="max-width:600px; margin:0 auto;">
+      <div class="card-title">⚙️ 积分规则</div>
+      <form method="POST" action="/settings/points">
+        <div class="form-group">
+          <label>消费 ¥1 可获得积分</label>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input type="number" step="0.1" min="0" name="rate" value="<%= rate %>" style="width:100px; text-align:center;">
+            <span>积分</span>
+          </div>
+          <div style="font-size:12px; color:#b2bec3; margin-top:4px;">
+            当前规则：每消费 1 元 = <%= rate %> 积分
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">💾 保存设置</button>
+      </form>
+    </div>
+
+    <div class="card" style="max-width:600px; margin:0 auto;">
+      <div class="card-title">🎟 积分抵扣规则</div>
+      <form method="POST" action="/settings/exchange">
+        <div class="form-group">
+          <label>多少积分 = ¥1</label>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input type="number" step="1" min="1" name="exchangeRate" value="<%= exchangeRate %>" style="width:100px; text-align:center;">
+            <span>积分 = ¥1</span>
+          </div>
+          <div style="font-size:12px; color:#b0a89c; margin-top:4px;">
+            当前规则：<%= exchangeRate %> 积分可抵扣 1 元
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">💾 保存设置</button>
+      </form>
+    </div>
+
+    <div class="card" style="max-width:600px; margin:20px auto;">
+      <div class="card-title">📦 数据管理</div>
+      <p style="font-size:14px; color:#636e72; margin-bottom:12px;">
+        所有数据存储在 <code>data/</code> 目录中。建议定期备份整个目录。
+      </p>
+      <div style="font-size:13px; color:#b2bec3;">
+        <p>💡 备份方法：直接复制 data/ 文件夹到安全位置即可。</p>
+        <p>💡 恢复方法：关闭系统，用备份文件替换 data/ 文件夹，重新启动系统。</p>
+      </div>
+    </div>
+
+    <div class="quick-card" style="max-width:600px; margin:20px auto;">
+      <div class="card-title">💡 使用提示</div>
+      <ul style="font-size:14px; color:#636e72; line-height:2; padding-left:20px;">
+        <li>每天打烊后，在「消费记录」中查看今日流水</li>
+        <li>在「会员管理」中查看会员等级、积分、消费总额</li>
+        <li>记消费时，系统自动计算并增加会员积分</li>
+        <li>数据全部存储在本地，不上传任何服务器</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer">NiNi服装店 会员管理系统 v1.0</div>
+</body>
+</html>

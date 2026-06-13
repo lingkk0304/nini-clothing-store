@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>消费记录</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="header">
+    <h1>👗 NiNi服装店 <span>消费记录</span></h1>
+    <div class="header-actions">
+      <a href="/">🏠 首页</a>
+      <a href="/purchases/add">💰 记一笔</a>
+    </div>
+  </div>
+  <div class="nav">
+    <a href="/">首页</a>
+    <a href="/members">会员管理</a>
+    <a href="/purchases" class="active">消费记录</a>
+    <a href="/inventory">库存</a>
+    <a href="/settings">设置</a>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <div style="display:flex; gap:8px; align-items:center; margin-bottom:16px; flex-wrap:wrap;">
+        <form method="GET" style="display:flex; gap:8px; flex:1;">
+          <select name="member_id" style="width:auto; min-width:180px;">
+            <option value="">全部会员</option>
+            <% members.forEach(function(m) { %>
+              <option value="<%= m.id %>" <%= memberId == m.id ? 'selected' : '' %>><%= m.name %></option>
+            <% }) %>
+          </select>
+          <button type="submit" class="btn btn-primary">筛选</button>
+          <% if (memberId) { %><a href="/purchases" class="btn btn-outline">清除筛选</a><% } %>
+        </form>
+        <a href="/purchases/add" class="btn btn-success">💰 记一笔</a>
+      </div>
+
+      <% if (purchases.length === 0) { %>
+        <div class="empty"><p>暂无消费记录</p></div>
+      <% } else { %>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>会员</th><th>金额</th><th>积分</th><th>支付方式</th><th>商品/备注</th><th>时间</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+              <% purchases.forEach(function(p) { %>
+                <tr>
+                  <td><%= p.id %></td>
+                  <td><a href="/members/<%= p.member_id %>"><strong><%= p.member_name %></strong></a></td>
+                  <td><strong>¥<%= Number(p.amount).toFixed(2) %></strong>
+                    <% if (p.points_discount && p.points_discount > 0) { %>
+                      <br><span style="font-size:11px;color:#b8953a;">(积分抵¥<%= Number(p.points_discount).toFixed(2) %>)</span>
+                    <% } %>
+                  </td>
+                  <td>+<%= p.points_earned %>
+                    <% if (p.points_used && p.points_used > 0) { %>
+                      <br><span style="font-size:11px;color:#c17f5a;">-<%= p.points_used %>分</span>
+                    <% } %>
+                  </td>
+                  <td><%= p.payment_method %></td>
+                  <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><%= p.items || p.notes || '-' %></td>
+                  <td style="font-size:12px;color:#636e72;"><%= p.created_at %></td>
+                  <td>
+                    <form method="POST" action="/purchases/<%= p.id %>/delete" onsubmit="return confirm('确定删除此记录？')" style="display:inline;">
+                      <button type="submit" class="btn btn-sm btn-danger">删除</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+        <p style="text-align:right;font-size:12px;color:#b2bec3;margin-top:8px;">共 <%= purchases.length %> 条记录</p>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="footer">NiNi服装店 会员管理系统 v1.0</div>
+</body>
+</html>

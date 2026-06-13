@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>会员管理系统 - 首页</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="header">
+    <h1>👗 NiNi服装店 <span>会员管理系统</span></h1>
+    <div class="header-actions">
+      <a href="/purchases/add">➕ 记一笔</a>
+      <a href="/members/add">👤 添加会员</a>
+    </div>
+  </div>
+  <div class="nav">
+    <a href="/" class="active">首页</a>
+    <a href="/members">会员管理</a>
+    <a href="/purchases">消费记录</a>
+    <a href="/inventory">库存</a>
+    <a href="/settings">设置</a>
+  </div>
+
+  <div class="container">
+    <% if (locals.error) { %><div class="alert alert-error"><%= error %></div><% } %>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="label">会员总数</div>
+        <div class="num"><%= stats.memberCount %></div>
+        <div class="label">位注册会员</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">今日营业额</div>
+        <div class="num">¥<%= Number(stats.todaySales).toFixed(0) %></div>
+        <div class="label"><%= stats.todayPurchases %> 笔交易</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">本月营业额</div>
+        <div class="num">¥<%= Number(stats.monthSales).toFixed(0) %></div>
+        <div class="label">本月累计</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">总营业额</div>
+        <div class="num">¥<%= Number(stats.totalSales).toFixed(0) %></div>
+        <div class="label">开业至今</div>
+      </div>
+    </div>
+
+    <div class="stats-grid" style="margin-top:-12px;">
+      <div class="stat-card">
+        <div class="label">📦 库存</div>
+        <div class="num" style="font-size:24px;"><%= stats.inStockCount || 0 %> 件</div>
+        <div class="label">在库</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">🏷 已售</div>
+        <div class="num" style="font-size:24px;"><%= stats.soldCount || 0 %> 件</div>
+        <div class="label">已出库</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">快速操作</div>
+        <div class="num" style="font-size:16px;">
+          <a href="/inventory/add" class="btn btn-sm btn-outline">➕ 入库</a>
+          <a href="/inventory/scan" class="btn btn-sm btn-outline">📷 扫码</a>
+        </div>
+        <div class="label">库存管理</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">快速操作</div>
+        <div class="num" style="font-size:16px;">
+          <a href="/purchases/add" class="btn btn-sm btn-success">💰 记消费</a>
+        </div>
+        <div class="label">含扫码出库</div>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+      <div class="card">
+        <div class="card-title">📋 今日消费记录</div>
+        <% if (stats.todayPurchasesList.length === 0) { %>
+          <div class="empty"><p>今天还没有消费记录</p></div>
+        <% } else { %>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>会员</th><th>金额</th><th>方式</th><th>时间</th></tr></thead>
+              <tbody>
+                <% stats.todayPurchasesList.forEach(function(p) { %>
+                  <tr>
+                    <td><a href="/members/<%= p.member_id %>"><%= p.member_name %></a></td>
+                    <td><strong>¥<%= Number(p.amount).toFixed(2) %></strong></td>
+                    <td><%= p.payment_method %></td>
+                    <td style="color:#636e72;font-size:12px;"><%= p.created_at %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🕐 最近活跃会员</div>
+        <% if (stats.recentMembers.length === 0) { %>
+          <div class="empty"><p>还没有会员</p></div>
+        <% } else { %>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>姓名</th><th>等级</th><th>累计消费</th></tr></thead>
+              <tbody>
+                <% stats.recentMembers.forEach(function(m) { %>
+                  <tr>
+                    <td><a href="/members/<%= m.id %>"><%= m.name %></a></td>
+                    <td>
+                      <% var lv = m.level; %>
+                      <span class="badge
+                        <%= lv === '钻石会员' ? 'badge-diamond' : lv === '金卡会员' ? 'badge-gold' : lv === '银卡会员' ? 'badge-silver' : 'badge-normal' %>"><%= lv %></span>
+                    </td>
+                    <td>¥<%= Number(m.total_spent).toFixed(0) %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="quick-card">
+      <div>
+        <strong>💡 今日流程</strong>
+        <div class="hint">新会员来 → 添加会员 → 记一笔消费</div>
+      </div>
+      <div class="btn-group">
+        <a href="/members/add" class="btn btn-primary">👤 添加会员</a>
+        <a href="/purchases/add" class="btn btn-success">💰 记录消费</a>
+        <a href="/members" class="btn btn-outline">📋 查看会员</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">NiNi服装店 会员管理系统 v1.0 &mdash; 数据存储在本地，请定期备份 data/ 目录</div>
+</body>
+</html>

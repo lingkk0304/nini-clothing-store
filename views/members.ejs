@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>会员管理</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="header">
+    <h1>👗 NiNi服装店 <span>会员列表</span></h1>
+    <div class="header-actions">
+      <a href="/">🏠 首页</a>
+      <a href="/members/add">➕ 添加会员</a>
+    </div>
+  </div>
+  <div class="nav">
+    <a href="/">首页</a>
+    <a href="/members" class="active">会员管理</a>
+    <a href="/purchases">消费记录</a>
+    <a href="/inventory">库存</a>
+    <a href="/settings">设置</a>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <form class="search-bar" method="GET">
+        <input type="text" name="search" placeholder="搜索姓名、手机号、微信号..." value="<%= search %>">
+        <button type="submit" class="btn btn-primary">🔍 搜索</button>
+        <% if (search) { %><a href="/members" class="btn btn-outline">清除</a><% } %>
+        <a href="/members/add" class="btn btn-success">➕ 新会员</a>
+      </form>
+
+      <% if (members.length === 0) { %>
+        <div class="empty">
+          <p><%= search ? '没有找到匹配的会员' : '还没有会员，点击上方按钮添加第一位会员吧！' %></p>
+        </div>
+      <% } else { %>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>姓名</th>
+                <th>手机号</th>
+                <th>微信</th>
+                <th>等级</th>
+                <th>积分</th>
+                <th>余额</th>
+                <th>累计消费</th>
+                <th>访问次数</th>
+                <th>最近更新</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% members.forEach(function(m) { %>
+                <tr>
+                  <td><a href="/members/<%= m.id %>"><strong><%= m.name %></strong></a></td>
+                  <td><%= m.phone || '-' %></td>
+                  <td><%= m.wechat || '-' %></td>
+                  <td>
+                    <% var lv = m.level; %>
+                    <span class="badge
+                      <%= lv === '钻石会员' ? 'badge-diamond' : lv === '金卡会员' ? 'badge-gold' : lv === '银卡会员' ? 'badge-silver' : 'badge-normal' %>"><%= lv %></span>
+                  </td>
+                  <td><%= m.points %></td>
+                  <td>¥<%= Number(m.balance).toFixed(2) %></td>
+                  <td>¥<%= Number(m.total_spent).toFixed(2) %></td>
+                  <td><%= m.visit_count %> 次</td>
+                  <td style="font-size:12px;color:#636e72;"><%= m.updated_at %></td>
+                  <td>
+                    <a href="/members/<%= m.id %>" class="btn btn-sm btn-outline">详情</a>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+        <p style="text-align:right;font-size:12px;color:#b2bec3;margin-top:8px;">共 <%= members.length %> 位会员</p>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="footer">服装店会员管理系统 v1.0</div>
+</body>
+</html>

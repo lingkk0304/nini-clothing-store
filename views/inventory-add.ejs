@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>批量入库</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="header">
+    <h1>👗 NiNi服装店 <span>批量入库</span></h1>
+    <div class="header-actions"><a href="/inventory">← 返回库存</a></div>
+  </div>
+  <div class="nav">
+    <a href="/">首页</a>
+    <a href="/members">会员管理</a>
+    <a href="/purchases">消费记录</a>
+    <a href="/inventory" class="active">库存</a>
+    <a href="/settings">设置</a>
+  </div>
+
+  <div class="container">
+    <div class="card" style="max-width:550px; margin:0 auto;">
+      <div class="card-title">➕ 批量添加商品</div>
+      <% if (locals.error) { %><div class="alert alert-error"><%= error %></div><% } %>
+
+      <form method="POST" action="/inventory/add">
+        <div class="form-group">
+          <label>款式名称 *</label>
+          <input type="text" name="name" required placeholder="如：碎花连衣裙、纯棉T恤">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>颜色</label>
+            <input type="text" name="color" placeholder="如：浅蓝、白色">
+          </div>
+          <div class="form-group">
+            <label>尺码</label>
+            <input type="text" name="size" placeholder="如：S, L, XL">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>进货价 (¥)</label>
+            <input type="number" step="0.01" name="purchase_price" placeholder="79">
+          </div>
+          <div class="form-group">
+            <label>售价 (¥)</label>
+            <input type="number" step="0.01" name="selling_price" placeholder="299">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>数量 *</label>
+          <input type="number" name="count" min="1" max="500" value="1" required>
+          <div style="font-size:12px;color:#b0a89c;margin-top:4px;">
+            系统将从 <strong><%= nextId %></strong> 号开始自动分配编号
+          </div>
+        </div>
+        <div class="form-group">
+          <label>备注</label>
+          <textarea name="notes" placeholder="批次备注"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">📦 确认入库</button>
+      </form>
+
+      <div style="margin-top:16px;padding:12px;background:#f7f4f0;font-size:13px;color:#636e72;">
+        <strong>💡 关于二维码</strong><br>
+        入库后，在库存页面打印二维码标签，剪下来贴到衣服吊牌上。<br>
+        结账时用扫码枪扫一下即可出库。
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">NiNi服装店 会员管理系统 v1.0</div>
+</body>
+</html>

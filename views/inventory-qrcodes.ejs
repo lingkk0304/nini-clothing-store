@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>二维码标签 - NiNi服装店</title>
+  <style>
+    body { font-family: -apple-system, "PingFang SC", sans-serif; padding: 20px; background: #fff; }
+    h1 { font-size: 18px; margin-bottom: 20px; }
+    .grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .label {
+      width: 200px; height: 100px;
+      border: 1px dashed #ccc; padding: 6px;
+      display: flex; align-items: center; gap: 6px;
+      font-size: 10px;
+    }
+    .label .info { flex: 1; overflow: hidden; }
+    .label .info strong { font-size: 12px; display: block; }
+    .label .info span { color: #666; }
+    .label canvas { width: 88px; height: 88px; display: block; }
+    .actions { margin-bottom: 16px; }
+    .actions button { padding: 8px 16px; cursor: pointer; }
+    @media print { body { padding: 0; } .actions { display: none; } .label { border: none; page-break-inside: avoid; } }
+  </style>
+</head>
+<body>
+  <div class="actions">
+    <button onclick="window.print()">🖨 打印</button>
+    <a href="/inventory">← 返回库存</a>
+  </div>
+  <h1>🏷 NiNi服装店 - 商品二维码标签</h1>
+  <% if (products.length === 0) { %>
+    <p>请先添加商品</p>
+  <% } else { %>
+  <div class="grid" id="labelGrid">
+    <% products.forEach(function(p) { %>
+      <div class="label">
+        <div class="info">
+          <strong>#<%= p.id %></strong>
+          <span><%= p.name %></span><br>
+          <span><%= p.color ? p.color + ' ' : '' %><%= p.size ? p.size : '' %></span><br>
+          <span>¥<%= Number(p.selling_price).toFixed(0) %></span>
+        </div>
+        <canvas class="qrcode" data-id="<%= p.id %>"></canvas>
+      </div>
+    <% }) %>
+  </div>
+  <% } %>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script>
+    document.querySelectorAll('.qrcode').forEach(function(canvas) {
+      var id = canvas.getAttribute('data-id');
+      try {
+        new QRCode(canvas, {
+          text: String(id),
+          width: 80,
+          height: 80,
+          colorDark: '#000000',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.L
+        });
+      } catch(e) {
+        console.log('QR for', id, 'failed');
+      }
+    });
+  </script>
+</body>
+</html>
